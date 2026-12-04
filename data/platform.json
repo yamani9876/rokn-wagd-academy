@@ -65,12 +65,14 @@
       {
         "id": "cls-3a",
         "name": "الصف الثالث أ",
-        "teacherUsername": "teacher"
+        "teacherUsername": "teacher",
+        "teacherId": ""
       },
       {
         "id": "cls-5b",
         "name": "الصف الخامس ب",
-        "teacherUsername": "teacher"
+        "teacherUsername": "teacher",
+        "teacherId": ""
       }
     ],
     "students": [
@@ -173,14 +175,18 @@
         "classId": "cls-3a",
         "time": "08:00",
         "subject": "اللغة العربية",
-        "zoomLink": ""
+        "zoomLink": "",
+        "teacherUsername": "teacher",
+        "teacherId": ""
       },
       {
         "id": "sch-2",
         "classId": "cls-5b",
         "time": "09:00",
         "subject": "الرياضيات",
-        "zoomLink": ""
+        "zoomLink": "",
+        "teacherUsername": "teacher",
+        "teacherId": ""
       }
     ]
   }
