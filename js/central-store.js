@@ -172,6 +172,18 @@
     save: save,
     watch: watch,
     publicZoom: publicZoom,
-    saveSessionZoom: saveSessionZoom
+    saveSessionZoom: saveSessionZoom,
+    assignTeacher: function (classId, teacherUsername) {
+      saving += 1;
+      return request("/api/data/assign-teacher", "POST", { classId: classId, teacherUsername: teacherUsername }).then(function (result) {
+        saving -= 1;
+        if (!result || !result.ok) return result || { ok: false, offline: true, message: OFFLINE };
+        clearLocalRecords();
+        return remember(result);
+      }).catch(function () {
+        saving -= 1;
+        return { ok: false, offline: true, message: OFFLINE };
+      });
+    }
   };
 })();

@@ -164,6 +164,68 @@
     });
   }
 
+  function renderAssignments(portal, directory) {
+    var box = document.getElementById("classAssignList");
+    if (!box) return;
+    var classes = (portal && portal.classes) || [];
+    var teachers = (directory || []).filter(function (person) {
+      return person.role === "teacher" && person.active !== false;
+    });
+    if (!classes.length) {
+      box.innerHTML = '<p style="color:#718096">لا توجد فصول بعد.</p>';
+      return;
+    }
+    box.innerHTML = classes.map(function (item) {
+      var options = '<option value="">اختر معلماً</option>' + teachers.map(function (person) {
+        var selected = person.username === item.teacherUsername ? " selected" : "";
+        return '<option value="' + escapeHtml(person.username) + '"' + selected + '>' + escapeHtml(person.name || person.username) + ' (' + escapeHtml(person.username) + ')</option>';
+      }).join("");
+      return '<div class="form-group" style="padding:12px;border:1px solid #e2e8f0;border-radius:8px">' +
+        '<strong>' + escapeHtml(item.name) + '</strong>' +
+        '<div style="color:#718096;margin:6px 0">المعلم الحالي: ' + escapeHtml(item.teacherUsername || "—") + '</div>' +
+        '<select data-assign-class="' + escapeHtml(item.id) + '" aria-label="معلم ' + escapeHtml(item.name) + '">' + options + '</select>' +
+        '<button type="button" class="btn-edit" data-action="assign-teacher" data-id="' + escapeHtml(item.id) + '" style="margin-top:8px">حفظ التعيين</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  function loadAssignments() {
+    if (!window.RoknStore || !RoknAuth.directory) return;
+    Promise.all([RoknStore.load(), RoknAuth.directory()]).then(function (results) {
+      var platform = results[0];
+      var directory = results[1];
+      if (!platform || !platform.ok) {
+        showAlert((platform && platform.message) || "تعذر تحميل الفصول.", false);
+        return;
+      }
+      renderAssignments(platform.portal, directory && directory.users);
+    });
+  }
+
+  function saveAssignment(classId) {
+    var select = document.querySelector('[data-assign-class="' + classId + '"]');
+    var username = select ? select.value : "";
+    if (!username) {
+      showAlert("اختر معلماً نشطاً.", false);
+      return;
+    }
+    if (!window.RoknStore || !RoknStore.assignTeacher) {
+      showAlert("تعذر الاتصال بقاعدة البيانات.", false);
+      return;
+    }
+    RoknStore.assignTeacher(classId, username).then(function (result) {
+      if (!result || !result.ok) {
+        showAlert((result && result.message) || "تعذر حفظ التعيين. لم تُغيّر كلمات المرور.", false);
+        return;
+      }
+      renderAssignments(result.portal, null);
+      return RoknAuth.directory().then(function (directory) {
+        renderAssignments(result.portal, directory && directory.users);
+        showAlert(result.message || "تم تعيين المعلم للفصل وحصصه.", true);
+      });
+    });
+  }
+
   function openIfAllowed(user) {
     var gate = document.getElementById("pageAdminGate");
     var form = document.getElementById("pageAdminGateForm");
@@ -186,6 +248,7 @@
     } catch (e) { /* ignore */ }
     if (gate) gate.style.display = "none";
     refresh();
+    loadAssignments();
   }
 
   window.startEdit = startEdit;
@@ -194,6 +257,12 @@
   window.deleteUser = deleteUser;
 
   window.addEventListener("DOMContentLoaded", function () {
+    var assignList = document.getElementById("classAssignList");
+    if (assignList) assignList.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-action='assign-teacher']");
+      if (!button || !assignList.contains(button)) return;
+      saveAssignment(button.getAttribute("data-id") || "");
+    });
     var form = document.getElementById("pageAdminGateForm");
     var msg = document.getElementById("pageGateMsg");
     RoknAuth.prepare().then(function () {
