@@ -253,8 +253,17 @@
 
     .only-director { display: none }
     body.director .only-director { display: block }
+    .session-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+    .session-actions .inp { width: auto; flex: 1 1 12rem; min-width: 10rem; direction: ltr; text-align: left; }
+    @media (max-width: 640px) {
+      .session-actions .btn,
+      .session-actions a.btn,
+      .session-actions .inp { flex: 1 1 100%; }
+    }
     body.supervisor #openUsersLink,
-    body.supervisor .fixed-admin-actions { display: none }
+    body.supervisor .fixed-admin-actions,
+    body.authed:not(.director) #openUsersLink,
+    body.authed:not(.director) .fixed-admin-actions { display: none }
     .student-meta { color: var(--mute); font-size: .92rem; line-height: 1.7 }
 
     .contact-list {
@@ -460,12 +469,6 @@
     <section id="live" class="view">
       <h2 class="text-3xl mt-6 mb-1" data-i18n="live"></h2>
       <p style="color:var(--mute)" data-i18n="todaySched"></p>
-      <div id="zoomManage" class="only-director card p-4 mt-4 grid gap-3">
-        <h3 class="text-xl" data-i18n="zoomTitle"></h3>
-        <p style="color:var(--mute)" data-i18n="zoomHint"></p>
-        <input class="inp" id="zoomLinkInput" type="url" inputmode="url" placeholder="https://zoom.us/j/..." autocomplete="off">
-        <button class="btn b-cyan w-fit" type="button" id="saveZoom" data-i18n="saveZoom"></button>
-      </div>
       <div class="grid gap-3 mt-4" id="sched"></div>
     </section>
 
@@ -586,7 +589,7 @@
         subjects: "مواد المرحلة", kg: "روضة", grade: "الصف", adminTitle: "لوحة التحكم", add: "إضافة", del: "حذف", students: "الطلاب", teachers: "المعلمين", classes: "الفصول والمجموعات", newClass: "اسم الفصل / المجموعة", newName: "الاسم",
         aboutTxt: "أكاديمية ركن وجد منصة تعليمية أونلاين للأطفال من KG1 حتى الصف العاشر، تجمع بين الحصص المباشرة والدروس المسجلة في بيئة آمنة ومحفّزة.", missionTxt: "أن نبني متعلّماً واثقاً يحب اللغة والمعرفة، بأسلوب ممتع وخطوات واضحة تناسب كل طفل.",
         s_ar: "اللغة العربية", s_en: "اللغة الإنجليزية", s_math: "الرياضيات", s_sci: "العلوم", s_art: "الفنون والأنشطة", s_phon: "الحروف والأصوات", s_cmp: "الحاسب", s_soc: "الاجتماعيات", s_isl: "التربية الإسلامية",
-        ok: "تم بنجاح ✓", joinMsg: "جارٍ تحويلك إلى حصة Zoom المباشرة…", need: "اختر ملفاً أولاً", grp: "المرحلة", mission: "رسالتنا", zoomTitle: "إدارة رابط Zoom", zoomHint: "يُستخدم هذا الرابط لحضور الحصص المباشرة. لا توجد محاضرات مسجلة في هذا القسم.", saveZoom: "حفظ رابط Zoom"
+        ok: "تم بنجاح ✓", joinMsg: "جارٍ فتح حصة Zoom…", need: "اختر ملفاً أولاً", grp: "المرحلة", mission: "رسالتنا", editLink: "تعديل الرابط", copyLink: "نسخ الرابط", saveLink: "حفظ الرابط", linkCopied: "تم نسخ الرابط", linkMissing: "رابط هذه الحصة غير متاح بعد. سيظهر هنا عندما يضيفه المعلم.", copyFailed: "تعذر نسخ الرابط.", noSessions: "لا توجد حصص مجدولة اليوم.", noAssigned: "لا توجد حصص مسندة إليك.", liveDenied: "الحصص الأونلاين متاحة لحسابات المعلم وولي الأمر فقط."
       },
       en: {
         name: "Rokn Wajd Academy", welcome: "Welcome to Rokn Wajd Academy", director: "Manager", directorName: "Dr. Mohamed Mohamed", motto: "Learn • Grow • Shine",
@@ -596,15 +599,15 @@
         subjects: "Stage subjects", kg: "KG", grade: "Grade", adminTitle: "Dashboard", add: "Add", del: "Delete", students: "Students", teachers: "Teachers", classes: "Classes & groups", newClass: "Class / group name", newName: "Name",
         aboutTxt: "Rokn Wajd Academy is an online learning platform for children from KG1 to Grade 10, combining live classes and recorded lessons in a safe, encouraging space.", missionTxt: "To raise confident learners who love language and knowledge, with fun methods and clear steps for every child.",
         s_ar: "Arabic", s_en: "English", s_math: "Math", s_sci: "Science", s_art: "Arts & activities", s_phon: "Letters & sounds", s_cmp: "Computer", s_soc: "Social studies", s_isl: "Islamic studies",
-        ok: "Done ✓", joinMsg: "Redirecting to Zoom live class…", need: "Choose a file first", grp: "Stage", mission: "Our mission", zoomTitle: "Zoom link", zoomHint: "This link is used to attend live classes. This section has no recorded lectures.", saveZoom: "Save Zoom link"
+        ok: "Done ✓", joinMsg: "Opening the Zoom class…", need: "Choose a file first", grp: "Stage", mission: "Our mission", editLink: "Edit link", copyLink: "Copy link", saveLink: "Save link", linkCopied: "Link copied", linkMissing: "This class link is not available yet. It will appear here when the teacher adds it.", copyFailed: "Could not copy the link.", noSessions: "No classes are scheduled today.", noAssigned: "You have no assigned classes.", liveDenied: "Online classes are available to teacher and parent accounts only."
       }
     };
     let L = 'ar'; const t = k => D[L][k] || k;
     const ST = [...['KG1', 'KG2'], ...Array.from({ length: 10 }, (_, i) => 'G' + (i + 1))];
     const stName = s => s.startsWith('KG') ? t('kg') + ' ' + s.slice(2) : t('grade') + ' ' + s.slice(1);
     const subj = s => s.startsWith('KG') ? ['phon', 'en', 'math', 'art'] : +s.slice(1) <= 6 ? ['ar', 'en', 'math', 'sci', 'art'] : ['ar', 'en', 'math', 'sci', 'cmp', 'soc', 'isl'];
-    const db = { students: [], teachers: [], classes: [], zoomLink: '', loaded: false };
-    const sched = [['09:00', 'ar', 'KG1', 'أ. منى'], ['10:00', 'en', 'G3', 'Mr. Adam'], ['11:30', 'math', 'G5', 'أ. هدى'], ['01:00', 'sci', 'G7', 'Mr. Sami']];
+    const db = { students: [], teachers: [], classes: [], zoomLink: '', sessions: [], portal: null, sessionsLoaded: false, loaded: false };
+    let liveEditingId = '';
     let lib = [{ t: 'أنشودة الحروف', k: 'video', u: '' }, { t: 'ورقة عمل الرياضيات', k: 'pdf', u: '' }];
     const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
     function toast(m) { const e = $('#toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast.x); toast.x = setTimeout(() => e.style.display = 'none', 2200) }
@@ -612,8 +615,8 @@
     function go(v) {
       const user = sessionUser();
       if (v === 'admin') {
-        if ((user && isSupervisorRole(user.role)) || document.body.classList.contains('supervisor')) { toast(t('supervisorDenied')); return }
-        if (user && isDirectorRole(user.role)) { showView('admin'); return }
+        if (user && !isAdminUser(user)) { toast(user && isSupervisorRole(user.role) ? t('supervisorDenied') : t('accessDenied')); return }
+        if (user && isAdminUser(user)) { showView('admin'); return }
         openAccessPrompt('admin', function () { showView('admin') });
         return
       }
@@ -622,11 +625,21 @@
         openAccessPrompt('manager', function () { showView('register') });
         return
       }
+      if (v === 'live') {
+        if (canViewLive(user)) { showView('live'); live(); return }
+        if (user) {
+          toast(t('liveDenied'));
+          if (location.hash === '#live') showView('home');
+          return
+        }
+        openAccessPrompt('live', function () { showView('live'); live(); });
+        return
+      }
       showView(v)
     }
     const HB = [['register', '✏️', 'b-pink'], ['stages', '🎓', 'b-cyan'], ['live', '📹', 'b-sun'], ['library', '📚', 'b-blue'], ['contact', '💬', 'b-pink'], ['about', '⭐', 'b-cyan'], ['admin', '⚙️', 'b-ghost']];
     function home() {
-      const buttons = HB.filter(([v]) => !(v === 'admin' && isSupervisorSession()));
+      const buttons = HB.filter(([v]) => !(v === 'admin' && sessionUser() && !isAdminUser(sessionUser())));
       $('#homeBtns').innerHTML = buttons.map(([v, i, c]) => `<button class="btn ${c} !py-5 text-lg flex-col" onclick="go('${v}')"><span class="text-3xl">${i}</span>${t(v)}</button>`).join('')
     }
     let curStage = 'KG1';
@@ -634,30 +647,149 @@
       $('#stageTabs').innerHTML = ST.map(s => `<button class="tab ${s === curStage ? 'on' : ''}" onclick="curStage='${s}';stages()">${stName(s)}</button>`).join('');
       $('#stageBox').innerHTML = `<h3 class="text-xl mb-3">${stName(curStage)} — ${t('subjects')}</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-3">${subj(curStage).map((k, i) => `<button class="card p-4 text-center cursor-pointer" style="color:var(--ink);border-bottom:5px solid ${['var(--cyan)', 'var(--pink)', 'var(--sun)', 'var(--blue)'][i % 4]}" onclick="go('live')"><b>${t('s_' + k)}</b></button>`).join('')}</div>`
     }
-    function getTeacherZoom() {
-      return String(db.zoomLink || '').trim();
+    function viewerKind() {
+      const user = sessionUser();
+      if (!user) return 'guest';
+      const portalRole = String(user.portalRole || '');
+      if (portalRole === 'admin') return 'admin';
+      if (portalRole === 'teacher') return 'teacher';
+      if (portalRole === 'parent') return 'parent';
+      if (portalRole === 'supervisor') return 'supervisor';
+      if (isDirectorRole(user.role) && !String(user.role).includes('معلم')) return 'admin';
+      if (String(user.role).includes('معلم')) return 'teacher';
+      if (String(user.role).includes('ولي')) return 'parent';
+      if (isSupervisorRole(user.role)) return 'supervisor';
+      return 'guest';
     }
-    function openLiveClass(teacherName) {
-      let link = getTeacherZoom(teacherName);
-      if (!link) {
-        toast(L === 'ar' ? 'لم يُضف رابط Zoom بعد' : 'No Zoom link has been added yet');
+    function cleanZoom(value) {
+      const text = String(value || '').trim();
+      if (!text || text.length > 500 || /[\s<>]/.test(text) || !/^https?:\/\//i.test(text)) return '';
+      try {
+        const url = new URL(text);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+        return url.href;
+      } catch (error) {
+        return '';
+      }
+    }
+    function mapSession(item, room) {
+      const source = room || item || {};
+      return {
+        id: item.id,
+        classId: item.classId || '',
+        className: source.className || source.name || item.className || '',
+        teacherUsername: source.teacherUsername || item.teacherUsername || '',
+        time: item.time || '',
+        subject: item.subject || '',
+        zoomLink: String(item.zoomLink || '').trim()
+      };
+    }
+    function applyPortal(portal) {
+      db.portal = portal || null;
+      const classes = (portal && portal.classes) || [];
+      const schedule = (portal && portal.schedule) || [];
+      db.sessions = schedule.map(item => {
+        const room = classes.find(entry => entry.id === item.classId) || {};
+        return mapSession(item, room);
+      });
+      db.sessionsLoaded = true;
+    }
+    function applyPublicSessions(result) {
+      if (!result || !result.ok || !Array.isArray(result.sessions)) return;
+      if (db.portal) return;
+      db.sessions = result.sessions.map(item => mapSession(item));
+      db.sessionsLoaded = true;
+      live();
+    }
+    function sessionsForViewer() {
+      const all = (db.sessions || []).slice().sort((a, b) => String(a.time).localeCompare(String(b.time)) || String(a.id).localeCompare(String(b.id)));
+      const user = sessionUser();
+      if (viewerKind() !== 'teacher' || !user) return all;
+      if (db.portal && Array.isArray(db.portal.classes)) {
+        const owned = new Set(db.portal.classes.filter(item => item.teacherUsername === user.username).map(item => item.id));
+        return all.filter(item => owned.has(item.classId));
+      }
+      return all.filter(item => item.teacherUsername === user.username);
+    }
+    function liveInputFocused() {
+      const el = document.activeElement;
+      return !!(el && el.closest && el.closest('#sched') && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'));
+    }
+    function sessionActions(item, index, kind) {
+      const link = cleanZoom(item.zoomLink);
+      const status = index === 0 ? `<span><span class="dot"></span> ${t('liveNow')}</span>` : `<span style="color:var(--mute)">${t('later')}</span>`;
+      const editor = `<input class="inp" type="url" inputmode="url" dir="ltr" autocomplete="off" placeholder="https://zoom.us/j/..." data-zoom-input="${esc(item.id)}" value="${esc(item.zoomLink || '')}"><button class="btn b-cyan" type="button" data-action="save-zoom" data-id="${esc(item.id)}">${t('saveLink')}</button>`;
+      if (kind === 'admin') return `<div class="session-actions">${status}${editor}</div>`;
+      if (kind === 'teacher') {
+        const open = liveEditingId === item.id ? editor : '';
+        return `<div class="session-actions">${status}<button class="btn b-cyan" type="button" data-action="edit-zoom" data-id="${esc(item.id)}">${t('editLink')}</button><button class="btn b-ghost" type="button" data-action="copy-zoom" data-id="${esc(item.id)}">${t('copyLink')}</button>${open}</div>`;
+      }
+      const join = link
+        ? `<a class="btn b-pink" data-action="join" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${t('join')}</a>`
+        : `<button class="btn b-pink" type="button" data-action="join-missing">${t('join')}</button>`;
+      return `<div class="session-actions">${status}${join}</div>`;
+    }
+    function live(force) {
+      const box = $('#sched');
+      if (!box || (!force && liveInputFocused())) return;
+      if (!canViewLive()) { box.innerHTML = ''; return }
+      if (!db.sessionsLoaded) {
+        box.innerHTML = '';
         return;
       }
-      if (!/^https?:\/\//i.test(link)) {
-        link = 'https://' + link;
+      const kind = viewerKind();
+      const rows = sessionsForViewer();
+      if (!rows.length) {
+        box.innerHTML = `<p class="student-meta">${esc(t(kind === 'teacher' ? 'noAssigned' : 'noSessions'))}</p>`;
+        return;
       }
-      toast(t('joinMsg'));
-      const w = window.open(link, '_blank', 'noopener,noreferrer');
-      if (!w) {
-        location.href = link;
+      box.innerHTML = rows.map((item, index) => {
+        const meta = [item.className, item.teacherUsername].filter(Boolean).join(' · ');
+        return `<article class="card p-4 flex flex-wrap items-center justify-between gap-3"><div><b class="text-lg">${esc(item.time)} — ${esc(item.subject)}</b>${meta ? `<div style="color:var(--mute)">${esc(meta)}</div>` : ''}</div>${sessionActions(item, index, kind)}</article>`;
+      }).join('');
+    }
+    function copySessionLink(value) {
+      const link = cleanZoom(value);
+      if (!link) { toast(t('linkMissing')); return }
+      const done = () => toast(t('linkCopied'));
+      const fail = () => toast(t('copyFailed'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done, fail);
+        return;
+      }
+      try {
+        const area = document.createElement('textarea');
+        area.value = link;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+        done();
+      } catch (error) {
+        fail();
       }
     }
-    function live() {
-      const input = $('#zoomLinkInput');
-      if (input && document.activeElement !== input) {
-        input.value = db.zoomLink || '';
+    function saveSessionLink(id, raw) {
+      const value = String(raw || '').trim();
+      if (value && (/[\s<>]/.test(value) || value.length > 500)) {
+        toast(L === 'ar' ? 'أدخل رابط Zoom صالحاً.' : 'Enter a valid Zoom link.');
+        return;
       }
-      $('#sched').innerHTML = sched.map(([tm, k, s, tc], i) => `<div class="card p-4 flex flex-wrap items-center justify-between gap-3"><div><b class="text-lg">${tm} — ${t('s_' + k)}</b><div style="color:var(--mute)">${stName(s)} · ${tc}</div></div><div class="flex items-center gap-3">${i == 0 ? `<span><span class="dot"></span> ${t('liveNow')}</span>` : `<span style="color:var(--mute)">${t('later')}</span>`}<button class="btn b-pink" onclick="openLiveClass('${tc.replace(/'/g, "\\'")}')">${t('join')}</button></div></div>`).join('');
+      if (!window.RoknStore || !RoknStore.saveSessionZoom) { toast(saveFailed()); return }
+      const button = [...document.querySelectorAll('[data-action="save-zoom"]')].find(el => el.getAttribute('data-id') === id);
+      if (button) button.disabled = true;
+      RoknStore.saveSessionZoom(id, value).then(result => {
+        if (button) button.disabled = false;
+        if (!result || !result.ok) { toast(saveFailed(result)); return }
+        if (result.portal) applyPortal(result.portal);
+        else {
+          const item = (db.sessions || []).find(session => session.id === id);
+          if (item && result.session) item.zoomLink = result.session.zoomLink || '';
+        }
+        liveEditingId = '';
+        toast(t('ok'));
+        live(true);
+      });
     }
     let lf = 'all';
     function libr() { const a = lib.filter(x => lf === 'all' || x.k === lf); $('#libList').innerHTML = a.map(x => `<div class="card p-4"><div class="text-3xl">${x.k === 'pdf' ? '📄' : '🎬'}</div><b class="block my-2">${x.t.replace(/</g, '&lt;')}</b>${x.u ? `<a class="btn b-blue !py-2" href="${x.u}" target="_blank" rel="noopener">${t('open')}</a>` : `<span style="color:var(--mute)">${L === 'ar' ? 'قريباً' : 'Soon'}</span>`}</div>`).join('') }
@@ -707,6 +839,12 @@
       db.zoomLink = academy.zoomLink || '';
       db.loaded = true;
     }
+    function loadShared(result) {
+      if (!result || !result.ok) return result;
+      if (result.academy) applyAcademy(result.academy);
+      if (result.portal) applyPortal(result.portal);
+      return result;
+    }
     function saveFailed(result) {
       return (result && result.message) || (window.RoknStore ? RoknStore.offlineMessage() : 'تعذر حفظ البيانات في قاعدة البيانات المركزية. لم يُحفظ التغيير على هذا الجهاز.');
     }
@@ -715,8 +853,7 @@
       if (!window.RoknStore) return Promise.resolve({ ok: false, message: saveFailed() });
       return RoknStore.save({ academy: academyPayload() }).then(result => {
         if (!result || !result.ok) return result || { ok: false, message: saveFailed() };
-        if (result.academy) applyAcademy(result.academy);
-        return result;
+        return loadShared(result);
       });
     }
     function loadDb(quiet) {
@@ -727,7 +864,7 @@
           if (!quiet) toast(saveFailed(result));
           return result;
         }
-        applyAcademy(result.academy);
+        loadShared(result);
         return result;
       });
     }
@@ -908,26 +1045,37 @@
     }
     $('#lang').onclick = () => { L = L === 'ar' ? 'en' : 'ar'; i18n() };
     $('#theme').onclick = () => { const r = document.documentElement, d = matchMedia('(prefers-color-scheme:dark)').matches; const cur = r.dataset.theme || (d ? 'dark' : 'light'); r.dataset.theme = cur === 'dark' ? 'light' : 'dark' };
-    const saveZoomBtn = document.getElementById('saveZoom');
-    if (saveZoomBtn) saveZoomBtn.onclick = () => {
-      const input = document.getElementById('zoomLinkInput');
-      const value = input.value.trim();
-      if (value && !/^https?:\/\//i.test(value)) {
-        toast(L === 'ar' ? 'أدخل رابطاً يبدأ بـ https://' : 'Enter a link that starts with https://');
+    const schedBox = document.getElementById('sched');
+    if (schedBox) schedBox.addEventListener('click', event => {
+      const button = event.target.closest('[data-action]');
+      if (!button || !schedBox.contains(button)) return;
+      const action = button.getAttribute('data-action');
+      const id = button.getAttribute('data-id') || '';
+      if (action === 'edit-zoom') {
+        liveEditingId = liveEditingId === id ? '' : id;
+        live();
+        const input = [...schedBox.querySelectorAll('[data-zoom-input]')].find(el => el.getAttribute('data-zoom-input') === id);
+        if (input) input.focus();
         return;
       }
-      const previous = db.zoomLink;
-      db.zoomLink = value;
-      saveDb().then(result => {
-        if (!result || !result.ok) {
-          db.zoomLink = previous;
-          if (input) input.value = previous || '';
-          toast(saveFailed(result));
-          return;
-        }
-        toast(t('ok'));
-      });
-    };
+      if (action === 'copy-zoom') {
+        const item = (db.sessions || []).find(session => session.id === id);
+        copySessionLink(item && item.zoomLink);
+        return;
+      }
+      if (action === 'join-missing') {
+        toast(t('linkMissing'));
+        return;
+      }
+      if (action === 'join') {
+        toast(t('joinMsg'));
+        return;
+      }
+      if (action === 'save-zoom') {
+        const input = [...schedBox.querySelectorAll('[data-zoom-input]')].find(el => el.getAttribute('data-zoom-input') === id);
+        saveSessionLink(id, input ? input.value : '');
+      }
+    });
     $('#fReg').onsubmit = e => {
       e.preventDefault();
       if (!canEditStudents()) { toast(t('accessDenied')); return }
@@ -973,18 +1121,31 @@
     const GATE_SESSION_KEY = 'rw_gate_session';
     function isDirectorRole(role) { return String(role || '').includes('مدير') }
     function isSupervisorRole(role) { return String(role || '').includes('مشرف') }
+    function isAdminUser(user) {
+      if (!user) return false;
+      if (user.portalRole) return user.portalRole === 'admin';
+      return isDirectorRole(user.role) && !String(user.role).includes('معلم');
+    }
+    function canViewLive(user) {
+      const account = user || sessionUser();
+      if (!account) return false;
+      const portalRole = String(account.portalRole || '');
+      if (portalRole === 'teacher' || portalRole === 'parent') return true;
+      if (portalRole) return false;
+      const label = String(account.role || '');
+      return label.includes('معلم') || label.includes('ولي');
+    }
     function sessionUser() {
       const user = window.RoknAuth ? RoknAuth.current() : null;
       if (!user || !user.username) return null;
-      return { username: user.username, role: user.role };
+      return { username: user.username, role: user.role, portalRole: user.portalRole };
     }
     function isSupervisorSession() {
       const user = sessionUser();
       return !!(user && isSupervisorRole(user.role));
     }
     function canManageAdmin() {
-      const user = sessionUser();
-      return !!(user && isDirectorRole(user.role));
+      return isAdminUser(sessionUser());
     }
     function canRegisterStudents() {
       const user = sessionUser();
@@ -995,8 +1156,8 @@
     }
     function paintSession(user) {
       document.body.classList.add('authed');
-      const director = isDirectorRole(user.role);
-      const supervisor = isSupervisorRole(user.role);
+      const director = isAdminUser(user);
+      const supervisor = !director && isSupervisorRole(user.role);
       document.body.classList.toggle('director', director);
       document.body.classList.toggle('supervisor', supervisor);
       if (director) {
@@ -1021,6 +1182,7 @@
       sessionStorage.removeItem('rw_admin_gate');
       sessionStorage.removeItem('rw_manager_gate');
       document.body.classList.remove('authed', 'director', 'supervisor');
+      db.portal = null;
       const bar = document.getElementById('userHeaderBar');
       if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex') }
       const err = document.getElementById('gateError');
@@ -1028,13 +1190,15 @@
       const form = document.getElementById('gateForm');
       if (form) form.reset();
       home();
+      liveEditingId = '';
+      live();
       go('home');
     }
     function acceptLogin(user) {
       sessionStorage.setItem(GATE_SESSION_KEY, JSON.stringify({ username: user.username, role: user.role }));
       paintSession(user);
       toast(t('ok'));
-      loadDb().then(function () { admin(); go('home'); });
+      loadDb().then(function () { admin(); live(); go('home'); });
     }
     function bootGate() {
       const err = document.getElementById('gateError');
@@ -1069,10 +1233,12 @@
     let accessNext = null;
     function openAccessPrompt(mode, next) {
       accessNext = next || null;
-      document.getElementById('accessTitle').textContent = mode === 'admin' ? 'دخول المدير' : 'تسجيل طالب جديد';
+      document.getElementById('accessTitle').textContent = mode === 'admin' ? 'دخول المدير' : (mode === 'live' ? 'دخول الحصص الأونلاين' : 'تسجيل طالب جديد');
       document.getElementById('accessHint').textContent = mode === 'admin'
         ? 'لوحة الإدارة وإدارة المستخدمين متاحتان لأي حساب بدور «مدير».'
-        : 'تسجيل طالب جديد متاح لحسابات «مدير» و«مشرف».';
+        : (mode === 'live'
+          ? 'جدول الحصص الأونلاين متاح بعد التحقق لحسابات «المعلم» و«ولي الأمر» فقط.'
+          : 'تسجيل طالب جديد متاح لحسابات «مدير» و«مشرف».');
       document.getElementById('accessError').textContent = '';
       document.getElementById('accessForm').dataset.mode = mode;
       document.getElementById('accessPrompt').hidden = false;
@@ -1084,9 +1250,9 @@
     }
     function guardUsersLink(event) {
       const user = sessionUser();
-      if (user && isSupervisorRole(user.role)) {
+      if (user && !isAdminUser(user)) {
         event.preventDefault();
-        toast(t('supervisorDenied'));
+        toast(isSupervisorRole(user.role) ? t('supervisorDenied') : t('accessDenied'));
         return;
       }
       if (canManageAdmin()) {
@@ -1115,11 +1281,15 @@
       RoknAuth.check(username, password).then(function (data) {
         if (!data || !data.ok) { error.textContent = (data && data.message) || 'اسم المستخدم أو كلمة المرور غير صحيحة.'; return }
         const user = data.user;
-        if (mode === 'admin' && !isDirectorRole(user.role)) {
-          error.textContent = isSupervisorRole(user.role) ? t('supervisorDenied') : 'لوحة الإدارة متاحة لحسابات المدير فقط.';
+        if (mode === 'live' && !canViewLive(user)) {
+          error.textContent = t('liveDenied');
           return
         }
-        if (mode !== 'admin' && !isDirectorRole(user.role) && !isSupervisorRole(user.role)) {
+        if (mode === 'admin' && !isAdminUser(user)) {
+          error.textContent = isSupervisorRole(user.role) ? t('supervisorDenied') : 'لوحة الإدارة وإدارة المستخدمين متاحتان لحسابات المدير فقط.';
+          return
+        }
+        if (mode !== 'admin' && mode !== 'live' && !isAdminUser(user) && !isSupervisorRole(user.role)) {
           error.textContent = 'تسجيل الطلاب متاح للمدير أو المشرف فقط.';
           return
         }
@@ -1128,20 +1298,22 @@
           paintSession(session.user);
           const next = accessNext;
           closeAccessPrompt();
-          if (next) next();
+          return loadDb().then(function () {
+            live();
+            if (next) next();
+          });
         });
       });
     });
     function refreshShared() {
-      if (editingIndex >= 0) return;
-      loadDb(true).then(function () { admin(); live(); });
-    }
-    if (window.RoknStore) RoknStore.publicZoom().then(function (result) {
-      if (result && result.ok && result.zoomLink && !db.loaded) {
-        db.zoomLink = result.zoomLink;
-        live();
+      if (editingIndex >= 0 || liveInputFocused()) return;
+      if (sessionUser()) {
+        loadDb(true).then(function () { admin(); live(); });
+        return;
       }
-    });
+      if (window.RoknStore) RoknStore.publicZoom().then(applyPublicSessions);
+    }
+    if (window.RoknStore) RoknStore.publicZoom().then(applyPublicSessions);
     bootGate().then(loadDb).then(function () {
       i18n(); const h = location.hash.slice(1); if (h && document.getElementById(h)) go(h);
       if (window.RoknStore) RoknStore.watch(refreshShared);
