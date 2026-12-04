@@ -139,8 +139,9 @@
   function watch(onChange) {
     if (watcher) return;
     watcher = window.setInterval(function () {
-      if (saving || document.hidden || !bearer()) return;
-      request("/api/data/revision", "GET").then(function (result) {
+      if (saving || document.hidden) return;
+      var authed = !!bearer();
+      request(authed ? "/api/data/revision" : "/api/data/public", "GET", null, authed ? undefined : false).then(function (result) {
         if (!result || !result.ok || !result.revision || result.revision === revision) return;
         revision = result.revision;
         if (onChange) onChange();
@@ -149,7 +150,20 @@
   }
 
   function publicZoom() {
-    return request("/api/data/public", "GET", null, false);
+    return request("/api/data/public", "GET", null, false).then(remember);
+  }
+
+  function saveSessionZoom(id, zoomLink) {
+    saving += 1;
+    return request("/api/data/session-zoom", "POST", { id: id, zoomLink: zoomLink }).then(function (result) {
+      saving -= 1;
+      if (!result || !result.ok) return result || { ok: false, offline: true, message: OFFLINE };
+      clearLocalRecords();
+      return remember(result);
+    }).catch(function () {
+      saving -= 1;
+      return { ok: false, offline: true, message: OFFLINE };
+    });
   }
 
   window.RoknStore = {
@@ -157,6 +171,7 @@
     load: load,
     save: save,
     watch: watch,
-    publicZoom: publicZoom
+    publicZoom: publicZoom,
+    saveSessionZoom: saveSessionZoom
   };
 })();

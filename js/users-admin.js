@@ -20,7 +20,10 @@
   }
 
   function isDirectorAccount(user) {
-    return String(user && user.role || "").indexOf("مدير") !== -1;
+    if (!user) return false;
+    if (user.portalRole) return user.portalRole === "admin";
+    var role = String(user.role || "");
+    return role.indexOf("مدير") !== -1 && role.indexOf("معلم") === -1;
   }
 
   function isSupervisorRole(role) {
