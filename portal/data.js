@@ -66,8 +66,8 @@
         teacher: ""
       },
       classes: [
-        { id: "cls-3a", name: "الصف الثالث أ", teacherUsername: "teacher" },
-        { id: "cls-5b", name: "الصف الخامس ب", teacherUsername: "teacher" }
+        { id: "cls-3a", name: "الصف الثالث أ", teacherUsername: "teacher", teacherId: "" },
+        { id: "cls-5b", name: "الصف الخامس ب", teacherUsername: "teacher", teacherId: "" }
       ],
       students: [
         { id: "stu-layan", name: "ليان أحمد", classId: "cls-3a", parentUsername: "parent" },
@@ -106,10 +106,10 @@
         }
       ],
       schedule: [
-        { id: "sch-1", classId: "cls-3a", time: "08:00", subject: "اللغة العربية", zoomLink: "" },
-        { id: "sch-2", classId: "cls-5b", time: "09:00", subject: "الرياضيات", zoomLink: "" },
-        { id: "sch-3", classId: "cls-3a", time: "10:30", subject: "العلوم", zoomLink: "" },
-        { id: "sch-4", classId: "cls-5b", time: "12:00", subject: "اللغة الإنجليزية", zoomLink: "" }
+        { id: "sch-1", classId: "cls-3a", time: "08:00", subject: "اللغة العربية", zoomLink: "", teacherUsername: "teacher", teacherId: "" },
+        { id: "sch-2", classId: "cls-5b", time: "09:00", subject: "الرياضيات", zoomLink: "", teacherUsername: "teacher", teacherId: "" },
+        { id: "sch-3", classId: "cls-3a", time: "10:30", subject: "العلوم", zoomLink: "", teacherUsername: "teacher", teacherId: "" },
+        { id: "sch-4", classId: "cls-5b", time: "12:00", subject: "اللغة الإنجليزية", zoomLink: "", teacherUsername: "teacher", teacherId: "" }
       ]
     };
   }
@@ -198,6 +198,8 @@
       }).map(clone),
       schedule: data.schedule.filter(function (item) {
         if (user.role === "admin") return true;
+        if (user.role !== "teacher") return false;
+        if (String(item.teacherUsername || "") === user.username) return true;
         return teacherClassIds(user.username).indexOf(item.classId) !== -1;
       }).map(clone),
       zoomLink: getZoomLink(user ? user.username : "")
@@ -206,6 +208,26 @@
 
   function cleanText(value, max) {
     return String(value || "").replace(/[<>]/g, "").trim().slice(0, max);
+  }
+
+  function teacherRecord(username) {
+    var people = window.PortalAuth && PortalAuth.listDirectory ? PortalAuth.listDirectory() : [];
+    return people.find(function (person) { return person.username === username; }) || null;
+  }
+
+  function bindTeacher(data, classId, teacherUsername) {
+    var person = teacherRecord(teacherUsername);
+    var teacherId = person && person.id ? person.id : "";
+    var room = data.classes.find(function (entry) { return entry.id === classId; });
+    if (room) {
+      room.teacherUsername = teacherUsername;
+      room.teacherId = teacherId;
+    }
+    (data.schedule || []).forEach(function (item) {
+      if (item.classId !== classId) return;
+      item.teacherUsername = teacherUsername;
+      item.teacherId = teacherId;
+    });
   }
 
   function addClass(name, teacherUsername) {
@@ -217,7 +239,9 @@
     }
     var data = readData();
     if (!data) return Promise.resolve({ ok: false, message: loadError || "تعذر تحميل قاعدة البيانات المركزية. أعد تحميل الصفحة. لم يُحفظ التغيير." });
-    data.classes.push({ id: uid(), name: title, teacherUsername: teacherUsername });
+    var id = uid();
+    data.classes.push({ id: id, name: title, teacherUsername: teacherUsername, teacherId: "" });
+    bindTeacher(data, id, teacherUsername);
     return persist(data, "تمت إضافة الفصل.");
   }
 
@@ -230,7 +254,14 @@
     if (!data) return Promise.resolve({ ok: false, message: loadError || "تعذر تحميل قاعدة البيانات المركزية. أعد تحميل الصفحة. لم يُحفظ التغيير." });
     var item = data.classes.find(function (entry) { return entry.id === classId; });
     if (!item) return { ok: false, message: "الفصل غير موجود." };
-    item.teacherUsername = teacherUsername;
+    if (window.RoknStore && RoknStore.assignTeacher) {
+      return RoknStore.assignTeacher(classId, teacherUsername).then(function (result) {
+        if (!result || !result.ok) return { ok: false, message: (result && result.message) || "تعذر حفظ تعيين المعلم." };
+        if (result.portal) memory = result.portal;
+        return { ok: true, message: result.message || "تم تحديث معلم الفصل." };
+      });
+    }
+    bindTeacher(data, classId, teacherUsername);
     return persist(data, "تم تحديث معلم الفصل.");
   }
 
@@ -441,7 +472,16 @@
     var data = readData();
     if (!data || !username) return;
     data.classes.forEach(function (item) {
-      if (item.teacherUsername === username) item.teacherUsername = "";
+      if (item.teacherUsername === username) {
+        item.teacherUsername = "";
+        item.teacherId = "";
+      }
+    });
+    (data.schedule || []).forEach(function (item) {
+      if (item.teacherUsername === username) {
+        item.teacherUsername = "";
+        item.teacherId = "";
+      }
     });
     data.students.forEach(function (item) {
       if (item.parentUsername === username) item.parentUsername = "";
