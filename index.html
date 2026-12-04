@@ -554,6 +554,11 @@
         </form>
         <div class="mt-4 grid gap-2" id="adList"></div>
       </div>
+      <div id="assignBox" class="card p-4 mt-3" hidden>
+        <h3 id="assignTitle" class="text-xl mb-2"></h3>
+        <p id="assignHint" class="mb-3" style="color:var(--mute)"></p>
+        <div id="assignList" class="grid gap-3"></div>
+      </div>
     </section>
   </main>
   <div id="accessPrompt" class="access-prompt" hidden>
@@ -589,7 +594,7 @@
         subjects: "مواد المرحلة", kg: "روضة", grade: "الصف", adminTitle: "لوحة التحكم", add: "إضافة", del: "حذف", students: "الطلاب", teachers: "المعلمين", classes: "الفصول والمجموعات", newClass: "اسم الفصل / المجموعة", newName: "الاسم",
         aboutTxt: "أكاديمية ركن وجد منصة تعليمية أونلاين للأطفال من KG1 حتى الصف العاشر، تجمع بين الحصص المباشرة والدروس المسجلة في بيئة آمنة ومحفّزة.", missionTxt: "أن نبني متعلّماً واثقاً يحب اللغة والمعرفة، بأسلوب ممتع وخطوات واضحة تناسب كل طفل.",
         s_ar: "اللغة العربية", s_en: "اللغة الإنجليزية", s_math: "الرياضيات", s_sci: "العلوم", s_art: "الفنون والأنشطة", s_phon: "الحروف والأصوات", s_cmp: "الحاسب", s_soc: "الاجتماعيات", s_isl: "التربية الإسلامية",
-        ok: "تم بنجاح ✓", joinMsg: "جارٍ فتح حصة Zoom…", need: "اختر ملفاً أولاً", grp: "المرحلة", mission: "رسالتنا", editLink: "تعديل الرابط", copyLink: "نسخ الرابط", saveLink: "حفظ الرابط", linkCopied: "تم نسخ الرابط", linkMissing: "رابط هذه الحصة غير متاح بعد. سيظهر هنا عندما يضيفه المعلم.", copyFailed: "تعذر نسخ الرابط.", noSessions: "لا توجد حصص مجدولة اليوم.", noAssigned: "لا توجد حصص مسندة إليك.", liveDenied: "الحصص الأونلاين متاحة لحسابات المعلم وولي الأمر فقط."
+        ok: "تم بنجاح ✓", joinMsg: "جارٍ فتح حصة Zoom…", need: "اختر ملفاً أولاً", grp: "المرحلة", mission: "رسالتنا", editLink: "تعديل الرابط", copyLink: "نسخ الرابط", saveLink: "حفظ الرابط", linkCopied: "تم نسخ الرابط", linkMissing: "رابط هذه الحصة غير متاح بعد. سيظهر هنا عندما يضيفه المعلم.", copyFailed: "تعذر نسخ الرابط.", noSessions: "لا توجد حصص مجدولة اليوم.", noAssigned: "لا توجد حصص مسندة إليك.", liveDenied: "جدول الحصص متاح للمدير والمعلم وولي الأمر. لا يمكن للطلاب فتحه.", assignTitle: "تعيين المعلمين للفصول", assignHint: "كل فصل وحصصه تبقى مربوطة باسم مستخدم المعلم. الحفظ لا يغيّر كلمات المرور ولا الأدوار.", saveAssign: "حفظ التعيين", chooseTeacher: "اختر معلماً", noClasses: "لا توجد فصول بعد."
       },
       en: {
         name: "Rokn Wajd Academy", welcome: "Welcome to Rokn Wajd Academy", director: "Manager", directorName: "Dr. Mohamed Mohamed", motto: "Learn • Grow • Shine",
@@ -599,7 +604,7 @@
         subjects: "Stage subjects", kg: "KG", grade: "Grade", adminTitle: "Dashboard", add: "Add", del: "Delete", students: "Students", teachers: "Teachers", classes: "Classes & groups", newClass: "Class / group name", newName: "Name",
         aboutTxt: "Rokn Wajd Academy is an online learning platform for children from KG1 to Grade 10, combining live classes and recorded lessons in a safe, encouraging space.", missionTxt: "To raise confident learners who love language and knowledge, with fun methods and clear steps for every child.",
         s_ar: "Arabic", s_en: "English", s_math: "Math", s_sci: "Science", s_art: "Arts & activities", s_phon: "Letters & sounds", s_cmp: "Computer", s_soc: "Social studies", s_isl: "Islamic studies",
-        ok: "Done ✓", joinMsg: "Opening the Zoom class…", need: "Choose a file first", grp: "Stage", mission: "Our mission", editLink: "Edit link", copyLink: "Copy link", saveLink: "Save link", linkCopied: "Link copied", linkMissing: "This class link is not available yet. It will appear here when the teacher adds it.", copyFailed: "Could not copy the link.", noSessions: "No classes are scheduled today.", noAssigned: "You have no assigned classes.", liveDenied: "Online classes are available to teacher and parent accounts only."
+        ok: "Done ✓", joinMsg: "Opening the Zoom class…", need: "Choose a file first", grp: "Stage", mission: "Our mission", editLink: "Edit link", copyLink: "Copy link", saveLink: "Save link", linkCopied: "Link copied", linkMissing: "This class link is not available yet. It will appear here when the teacher adds it.", copyFailed: "Could not copy the link.", noSessions: "No classes are scheduled today.", noAssigned: "You have no assigned classes.", liveDenied: "The schedule is available to admins, teachers, and parents. Students cannot open it.", assignTitle: "Assign teachers to classes", assignHint: "Each class and its sessions stay linked to a teacher username. Saving does not change passwords or roles.", saveAssign: "Save assignment", chooseTeacher: "Choose a teacher", noClasses: "No classes yet."
       }
     };
     let L = 'ar'; const t = k => D[L][k] || k;
@@ -705,11 +710,9 @@
       const all = (db.sessions || []).slice().sort((a, b) => String(a.time).localeCompare(String(b.time)) || String(a.id).localeCompare(String(b.id)));
       const user = sessionUser();
       if (viewerKind() !== 'teacher' || !user) return all;
-      if (db.portal && Array.isArray(db.portal.classes)) {
-        const owned = new Set(db.portal.classes.filter(item => item.teacherUsername === user.username).map(item => item.id));
-        return all.filter(item => owned.has(item.classId));
-      }
-      return all.filter(item => item.teacherUsername === user.username);
+      const name = user.username;
+      const owned = new Set(((db.portal && db.portal.classes) || []).filter(item => item.teacherUsername === name).map(item => item.id));
+      return all.filter(item => item.teacherUsername === name || owned.has(item.classId));
     }
     function liveInputFocused() {
       const el = document.activeElement;
@@ -1031,10 +1034,61 @@
         $('#adList').innerHTML = cards;
         if (editingIndex >= 0 && db.students[editingIndex]) applyStudentToForms(db.students[editingIndex]);
         else paintEditChrome();
+      } else {
+        $('#adList').innerHTML = db[adT].map((x, i) => `<div class="flex justify-between items-center p-3 rounded-xl" style="background:var(--bg)"><span><b>${esc(x.n)}</b> <span style="color:var(--mute)">· ${esc(lab(x.s))}</span></span>${delBtn(adT, i)}</div>`).join('');
+        paintEditChrome();
+      }
+      paintAssignments();
+      loadTeacherDirectory();
+    }
+    let teacherDirectory = [];
+    function paintAssignments() {
+      const box = document.getElementById('assignBox');
+      if (!box) return;
+      const classes = (db.portal && db.portal.classes) || [];
+      const show = canManageAdmin() && !!db.portal;
+      box.hidden = !show;
+      if (!show) return;
+      const title = document.getElementById('assignTitle');
+      const hint = document.getElementById('assignHint');
+      if (title) title.textContent = t('assignTitle');
+      if (hint) hint.textContent = t('assignHint');
+      const teachers = teacherDirectory.filter(person => person.role === 'teacher' && person.active !== false);
+      const list = document.getElementById('assignList');
+      if (!list) return;
+      if (!classes.length) {
+        list.innerHTML = `<p class="student-meta">${esc(t('noClasses'))}</p>`;
         return;
       }
-      $('#adList').innerHTML = db[adT].map((x, i) => `<div class="flex justify-between items-center p-3 rounded-xl" style="background:var(--bg)"><span><b>${esc(x.n)}</b> <span style="color:var(--mute)">· ${esc(lab(x.s))}</span></span>${delBtn(adT, i)}</div>`).join('');
-      paintEditChrome();
+      list.innerHTML = classes.map(item => {
+        const options = [`<option value="">${esc(t('chooseTeacher'))}</option>`].concat(teachers.map(person => {
+          const selected = person.username === item.teacherUsername ? ' selected' : '';
+          return `<option value="${esc(person.username)}"${selected}>${esc(person.name || person.username)} (${esc(person.username)})</option>`;
+        })).join('');
+        return `<div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl" style="background:var(--bg)"><div><b>${esc(item.name)}</b><div class="student-meta">${esc(item.teacherUsername || '—')}</div></div><div class="flex flex-wrap gap-2"><select class="inp" data-assign-class="${esc(item.id)}" aria-label="${esc(item.name)}">${options}</select><button class="btn b-cyan" type="button" data-action="assign-teacher" data-id="${esc(item.id)}">${esc(t('saveAssign'))}</button></div></div>`;
+      }).join('');
+    }
+    function loadTeacherDirectory() {
+      if (!window.RoknAuth || !RoknAuth.directory || !canManageAdmin()) return Promise.resolve();
+      if (teacherDirectory.length) return Promise.resolve();
+      return RoknAuth.directory().then(data => {
+        teacherDirectory = (data && data.ok && Array.isArray(data.users)) ? data.users : [];
+        paintAssignments();
+      });
+    }
+    function saveTeacherAssignment(classId) {
+      if (!canManageAdmin()) { toast(t('accessDenied')); return }
+      const select = document.querySelector('[data-assign-class="' + classId + '"]');
+      const username = select ? select.value : '';
+      if (!username) { toast(t('chooseTeacher')); return }
+      if (!window.RoknStore || !RoknStore.assignTeacher) { toast(saveFailed()); return }
+      RoknStore.assignTeacher(classId, username).then(result => {
+        if (!result || !result.ok) { toast(saveFailed(result)); return }
+        if (result.portal) applyPortal(result.portal);
+        toast(t('ok'));
+        paintAssignments();
+        live(true);
+      });
     }
     function i18n() {
       document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr'; document.title = t('name');
@@ -1045,6 +1099,12 @@
     }
     $('#lang').onclick = () => { L = L === 'ar' ? 'en' : 'ar'; i18n() };
     $('#theme').onclick = () => { const r = document.documentElement, d = matchMedia('(prefers-color-scheme:dark)').matches; const cur = r.dataset.theme || (d ? 'dark' : 'light'); r.dataset.theme = cur === 'dark' ? 'light' : 'dark' };
+    const assignList = document.getElementById('assignList');
+    if (assignList) assignList.addEventListener('click', event => {
+      const button = event.target.closest('[data-action="assign-teacher"]');
+      if (!button || !assignList.contains(button)) return;
+      saveTeacherAssignment(button.getAttribute('data-id') || '');
+    });
     const schedBox = document.getElementById('sched');
     if (schedBox) schedBox.addEventListener('click', event => {
       const button = event.target.closest('[data-action]');
@@ -1130,9 +1190,11 @@
       const account = user || sessionUser();
       if (!account) return false;
       const portalRole = String(account.portalRole || '');
-      if (portalRole === 'teacher' || portalRole === 'parent') return true;
-      if (portalRole) return false;
       const label = String(account.role || '');
+      if (portalRole === 'student' || label.includes('طالب')) return false;
+      if (portalRole === 'admin' || portalRole === 'teacher' || portalRole === 'parent') return true;
+      if (portalRole) return false;
+      if (label.includes('مدير') && !label.includes('معلم')) return true;
       return label.includes('معلم') || label.includes('ولي');
     }
     function sessionUser() {
@@ -1237,7 +1299,7 @@
       document.getElementById('accessHint').textContent = mode === 'admin'
         ? 'لوحة الإدارة وإدارة المستخدمين متاحتان لأي حساب بدور «مدير».'
         : (mode === 'live'
-          ? 'جدول الحصص الأونلاين متاح بعد التحقق لحسابات «المعلم» و«ولي الأمر» فقط.'
+          ? 'جدول الحصص متاح بعد التحقق للمدير والمعلم وولي الأمر. حسابات الطلاب لا تدخل.'
           : 'تسجيل طالب جديد متاح لحسابات «مدير» و«مشرف».');
       document.getElementById('accessError').textContent = '';
       document.getElementById('accessForm').dataset.mode = mode;
