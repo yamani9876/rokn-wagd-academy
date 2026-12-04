@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "pristine": true,
+  "users": [
+    {
+      "id": "81bb1ab6b56ce7128024724b573c4ca5",
+      "username": "mohamed",
+      "password": "112233",
+      "role": "مدير",
+      "portalRole": "admin",
+      "name": "Dr. Mohamed Mohamed",
+      "email": "mohamed@rokn-wajd.example",
+      "active": true,
+      "credVersion": 1,
+      "createdAt": "2026-11-27T04:16:21.645Z"
+    },
+    {
+      "id": "49660dd85c65de0e020c47b48dc2dc14",
+      "username": "teacher",
+      "password": "teacher123",
+      "role": "المعلم",
+      "portalRole": "teacher",
+      "name": "أ. سارة المعلم",
+      "email": "teacher@rokn-wajd.example",
+      "active": true,
+      "credVersion": 1,
+      "createdAt": "2026-11-27T04:16:21.768Z"
+    },
+    {
+      "id": "b7cd03f2985ba0bc5e3f2d350deee44e",
+      "username": "parent",
+      "password": "parent123",
+      "role": "ولي الأمر",
+      "portalRole": "parent",
+      "name": "أحمد ولي الأمر",
+      "email": "parent@rokn-wajd.example",
+      "active": true,
+      "credVersion": 1,
+      "createdAt": "2026-11-27T04:16:21.769Z"
+    }
+  ],
+  "sessions": [
+    {
+      "token": "18a2d4ad05a1ec56c27b6f235774f92ef41bcc336403526a6d5c3209077578ec",
+      "userId": "81bb1ab6b56ce7128024724b573c4ca5",
+      "exp": 1795781781873,
+      "credVersion": 1
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "pristine": false,
+  "revision": 2,
+  "academy": {
+    "students": [
+      {
+        "id": "stu_seed_sara",
+        "n": "سارة أحمد",
+        "s": "G3",
+        "phone": "",
+        "startDate": "",
+        "endDate": "",
+        "renewalDate": "",
+        "fees": 0,
+        "paidAmount": 0,
+        "remainingAmount": 0
+      },
+      {
+        "id": "stu_seed_omar",
+        "n": "Omar Ali",
+        "s": "KG2",
+        "phone": "",
+        "startDate": "",
+        "endDate": "",
+        "renewalDate": "",
+        "fees": 0,
+        "paidAmount": 0,
+        "remainingAmount": 0
+      }
+    ],
+    "teachers": [
+      {
+        "n": "أ. منى",
+        "s": "s_ar"
+      },
+      {
+        "n": "Mr. Adam",
+        "s": "s_en"
+      }
+    ],
+    "classes": [
+      {
+        "n": "KG1 - A",
+        "s": "KG1"
+      },
+      {
+        "n": "Grade 5 - B",
+        "s": "G5"
+      }
+    ],
+    "zoomLink": ""
+  },
+  "portal": {
+    "version": 1,
+    "settings": {
+      "academyName": "أكاديمية ركن وجد",
+      "welcomeNote": "تعلّم • انمُ • تألّق",
+      "zoomLink": ""
+    },
+    "zoomLinks": {
+      "teacher": ""
+    },
+    "classes": [
+      {
+        "id": "cls-3a",
+        "name": "الصف الثالث أ",
+        "teacherUsername": "teacher"
+      },
+      {
+        "id": "cls-5b",
+        "name": "الصف الخامس ب",
+        "teacherUsername": "teacher"
+      }
+    ],
+    "students": [
+      {
+        "id": "stu-layan",
+        "name": "ليان أحمد",
+        "classId": "cls-3a",
+        "parentUsername": "parent",
+        "phone": "",
+        "startDate": "",
+        "endDate": "",
+        "renewalDate": "",
+        "fees": 0,
+        "paidAmount": 0,
+        "remainingAmount": 0
+      },
+      {
+        "id": "stu-youssef",
+        "name": "يوسف أحمد",
+        "classId": "cls-5b",
+        "parentUsername": "parent",
+        "phone": "",
+        "startDate": "",
+        "endDate": "",
+        "renewalDate": "",
+        "fees": 0,
+        "paidAmount": 0,
+        "remainingAmount": 0
+      },
+      {
+        "id": "stu-mira",
+        "name": "ميرا خالد",
+        "classId": "cls-3a",
+        "parentUsername": "",
+        "phone": "",
+        "startDate": "",
+        "endDate": "",
+        "renewalDate": "",
+        "fees": 0,
+        "paidAmount": 0,
+        "remainingAmount": 0
+      },
+      {
+        "id": "stu-adam",
+        "name": "آدم سامي",
+        "classId": "cls-5b",
+        "parentUsername": "",
+        "phone": "",
+        "startDate": "",
+        "endDate": "",
+        "renewalDate": "",
+        "fees": 0,
+        "paidAmount": 0,
+        "remainingAmount": 0
+      }
+    ],
+    "grades": [
+      {
+        "id": "grd-1",
+        "studentId": "stu-layan",
+        "subject": "اللغة العربية",
+        "score": 92,
+        "updatedAt": "2026-11-27"
+      },
+      {
+        "id": "grd-2",
+        "studentId": "stu-layan",
+        "subject": "الرياضيات",
+        "score": 88,
+        "updatedAt": "2026-11-27"
+      },
+      {
+        "id": "grd-3",
+        "studentId": "stu-youssef",
+        "subject": "اللغة الإنجليزية",
+        "score": 85,
+        "updatedAt": "2026-11-27"
+      },
+      {
+        "id": "grd-4",
+        "studentId": "stu-youssef",
+        "subject": "العلوم",
+        "score": 90,
+        "updatedAt": "2026-11-27"
+      }
+    ],
+    "attendance": [],
+    "announcements": [
+      {
+        "id": "ann-1",
+        "title": "أهلاً بكم في البوابة",
+        "body": "يمكن للمعلم رصد الدرجات والحضور، ولولي الأمر متابعة التقارير من هنا.",
+        "audience": "all",
+        "date": "2026-11-27"
+      }
+    ],
+    "schedule": [
+      {
+        "id": "sch-1",
+        "classId": "cls-3a",
+        "time": "08:00",
+        "subject": "اللغة العربية",
+        "zoomLink": ""
+      },
+      {
+        "id": "sch-2",
+        "classId": "cls-5b",
+        "time": "09:00",
+        "subject": "الرياضيات",
+        "zoomLink": ""
+      }
+    ]
+  }
+}
